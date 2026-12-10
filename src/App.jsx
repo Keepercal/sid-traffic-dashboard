@@ -4,6 +4,7 @@ import './App.css';
 import StatCard from './components/StatCard/StatCard';
 import UploadFileButton from './components/UploadFileButton/UploadFileButton';
 import DataFilter from './components/DataFilter/DataFilter';
+import Map from './components/Map/Map';
 
 /* Hooks */
 import { useTrafficData } from './hooks/useTrafficData';
@@ -44,8 +45,7 @@ function App() {
 		<div className="app">
 			<header className="header">
 				<div>
-					<h1>SID Traffic Dashboard</h1>
-					<p>Traffic monitoring and analysis</p>
+					<h1>Curry Rivel Parish Council SID Traffic Dashboard</h1>
 				</div>
 
 				<UploadFileButton onChange={handleFileUpload} />
@@ -108,6 +108,25 @@ function App() {
 					</p>
 
 					<section className="charts-grid">
+						{/* Daily Traffic Trend */}
+						<div className="wide-chart">
+							<TrafficLineChart
+								title="Daily traffic trend"
+								description="Total vehicles recorded each day"
+								data={dailyData}
+								xAxisKey="date"
+								dataKey="vehicles"
+								lineName="Vehicles"
+								lineColor="#2563eb"
+								lineType="monotone"
+								showDots={false}
+								xAxisFontSize={10}
+								minTickGap={30}
+							/>
+						</div>
+
+						<Map />
+
 						{/* Traffic Volume by Hour */}
 						<TrafficBarChart
 							title="Traffic volume by hour"
@@ -142,21 +161,6 @@ function App() {
 							dataKey="vehicles"
 							barName="Vehicles"
 							barColor="#7c3aed"
-						/>
-
-						{/* Daily Traffic Trend */}
-						<TrafficLineChart
-							title="Daily traffic trend"
-							description="Total vehicles recorded each day"
-							data={dailyData}
-							xAxisKey="date"
-							dataKey="vehicles"
-							lineName="Vehicles"
-							lineColor="#2563eb"
-							lineType="monotone"
-							showDots={false}
-							xAxisFontSize={10}
-							minTickGap={30}
 						/>
 					</section>
 				</>
