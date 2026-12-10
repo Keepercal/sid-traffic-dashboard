@@ -1,3 +1,6 @@
+// npm run dev: Run local host development website
+// npm run build: Build web app
+
 import './App.css';
 import parishLogo from './assets/parish-council-logo.png';
 
