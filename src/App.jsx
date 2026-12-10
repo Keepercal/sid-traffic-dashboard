@@ -1,83 +1,168 @@
-import { useState } from "react";
-import * as XLSX from "xlsx";
+import './App.css';
+
+/* Components */
+import StatCard from './components/StatCard/StatCard';
+import UploadFileButton from './components/UploadFileButton/UploadFileButton';
+import DataFilter from './components/DataFilter/DataFilter';
+
+/* Hooks */
+import { useTrafficData } from './hooks/useTrafficData';
+import { useTrafficAnalysis } from './hooks/useTrafficAnalysis';
+import { useTrafficFilters } from './hooks/useTrafficFilters';
+import { useTrafficStats } from './hooks/useTrafficStats';
+import { useDailyTraffic } from './hooks/useDailyTraffic';
+import { useDirectionData } from './hooks/useDirectionData';
+
+/* Charts */
+import TrafficBarChart from './charts/TrafficBarChart';
+import TrafficLineChart from './charts/TrafficLineChart';
+
+const numberFormat = new Intl.NumberFormat('en-GB');
 
 function App() {
-  const [data, setData] = useState([]);
-  const [error, setError] = useState("");
-  const [fileName, setFileName] = useState("");
+	const { data, fileName, error, handleFileUpload } = useTrafficData();
 
-  async function handleFileUpload(event) {
-    const file = event.target.files[0];
+	const {
+		direction,
+		setDirection,
 
-    if (!file) return;
+		startDate,
+		setStartDate,
 
-    try {
-      const buffer = await file.arrayBuffer();
+		endDate,
+		setEndDate,
 
-      const workbook = XLSX.read(buffer, {
-        type: "array",
-        cellDates: true,
-      });
+		filteredData,
+	} = useTrafficFilters(data);
 
-      // Find the first non-empty worksheet
-      const sheetName = workbook.SheetNames.find(
-        (name) => workbook.Sheets[name]["!ref"],
-      );
+	const { hourlyData } = useTrafficAnalysis(filteredData);
+	const stats = useTrafficStats(filteredData);
+	const dailyData = useDailyTraffic(filteredData);
+	const directionData = useDirectionData(filteredData);
 
-      if (!sheetName) {
-        throw new Error("No data found in workbook");
-      }
+	return (
+		<div className="app">
+			<header className="header">
+				<div>
+					<h1>SID Traffic Dashboard</h1>
+					<p>Traffic monitoring and analysis</p>
+				</div>
 
-      const worksheet = workbook.Sheets[sheetName];
+				<UploadFileButton onChange={handleFileUpload} />
+			</header>
 
-      const rows = XLSX.utils.sheet_to_json(worksheet, { defval: null });
+			{error && <div className="error">{error}</div>}
 
-      if (!rows.length) {
-        throw new Error("The worksheet contains no records");
-      }
+			{!data.length ? (
+				<section className="upload-panel">
+					<h2>Welcome to your traffic dashboard</h2>
+					<p>
+						Upload an Excel or CSV traffic survey file to begin
+						analysing your data.
+					</p>
+					<p>Supported formats: XLSX, XLS and CSV.</p>
+				</section>
+			) : (
+				<>
+					<div className="file-info">
+						<span>
+							Loaded file: <strong>{fileName}</strong>
+						</span>
+						<span>{numberFormat.format(data.length)} records</span>
+					</div>
 
-      setData(rows);
-      setFileName(file.name);
-      setError("");
-    } catch (err) {
-      setError("Unable to read file: " + err.message);
-      setData([]);
-    }
-  }
+					<DataFilter
+						startDate={startDate}
+						setStartDate={setStartDate}
+						endDate={endDate}
+						setEndDate={setEndDate}
+						direction={direction}
+						setDirection={setDirection}
+					/>
 
-  return (
-    <div style={{ padding: "30px", fontFamily: "Arial" }}>
-      <h1>SID Traffic Dashboard</h1>
+					<section className="stats-grid">
+						<StatCard
+							title="Total vehicles"
+							value={numberFormat.format(stats.vehicles)}
+						/>
 
-      <p>Upload your traffic monitoring data.</p>
+						<StatCard
+							title="Weighted average speed"
+							value={`${stats.weightedSpeed.toFixed(1)} mph`}
+						/>
 
-      <input type="file" accept=".csv,.xlsx,.xls" onChange={handleFileUpload} />
+						<StatCard
+							title="Maximum recorded speed"
+							value={`${stats.maximumSpeed} mph`}
+						/>
 
-      {error && <p style={{ color: "red" }}>{error}</p>}
+						<StatCard
+							title="Peak hourly flow"
+							value={numberFormat.format(stats.peakFlow)}
+						/>
+					</section>
 
-      {data.length > 0 && (
-        <>
-          <h2>Upload successful</h2>
+					<p className="record-count">
+						Showing {numberFormat.format(stats.observations)}{' '}
+						observations
+					</p>
 
-          <p>File: {fileName}</p>
+					<section className="charts-grid">
+						{/* Traffic Volume by Hour */}
+						<TrafficBarChart
+							title="Traffic volume by hour"
+							description="Total vehicles grouped by hour of day"
+							data={hourlyData}
+							xAxisKey="hour"
+							dataKey="vehicles"
+							barName="Vehicles"
+							barColor="#2563eb"
+						/>
 
-          <p>Records loaded: {data.length}</p>
+						{/* Average Speed by Hour */}
+						<TrafficLineChart
+							title="Average speed by hour"
+							description="Vehicle-weighted average speed"
+							data={hourlyData}
+							xAxisKey="hour"
+							dataKey="averageSpeed"
+							lineName="Average speed"
+							lineColor="#059669"
+							lineWidth={3}
+							lineType="monotone"
+							yAxisUnit=" mph"
+						/>
 
-          <h3>Column names</h3>
+						{/* Traffic by Direction */}
+						<TrafficBarChart
+							title="Traffic by direction"
+							description="Vehicle totals for each direction"
+							data={directionData}
+							xAxisKey="name"
+							dataKey="vehicles"
+							barName="Vehicles"
+							barColor="#7c3aed"
+						/>
 
-          <ul>
-            {Object.keys(data[0]).map((column) => (
-              <li key={column}>{column}</li>
-            ))}
-          </ul>
-
-          <h3>Data preview</h3>
-
-          <pre>{JSON.stringify(data.slice(0, 5), null, 2)}</pre>
-        </>
-      )}
-    </div>
-  );
+						{/* Daily Traffic Trend */}
+						<TrafficLineChart
+							title="Daily traffic trend"
+							description="Total vehicles recorded each day"
+							data={dailyData}
+							xAxisKey="date"
+							dataKey="vehicles"
+							lineName="Vehicles"
+							lineColor="#2563eb"
+							lineType="monotone"
+							showDots={false}
+							xAxisFontSize={10}
+							minTickGap={30}
+						/>
+					</section>
+				</>
+			)}
+		</div>
+	);
 }
 
 export default App;

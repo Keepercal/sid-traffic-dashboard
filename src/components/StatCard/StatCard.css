@@ -1,0 +1,9 @@
+.stat-card p {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.stat-card h2 {
+  font-size: 25px;
+  margin-bottom: 5px;
+}
