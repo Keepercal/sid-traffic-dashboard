@@ -23,6 +23,18 @@ body {
 	gap: 20px;
 }
 
+.header-brand {
+	display: flex;
+	align-items: center;
+	gap: 20px;
+}
+
+.header-logo {
+	width: 70px;
+	height: 70px;
+	object-fit: contain;
+}
+
 .header h1 {
 	margin: 0;
 	font-size: 28px;
@@ -30,15 +42,6 @@ body {
 
 .header p {
 	color: #64748b;
-}
-
-.upload-button {
-	background: #2563eb;
-	color: white;
-	padding: 12px 20px;
-	border-radius: 8px;
-	cursor: pointer;
-	font-weight: bold;
 }
 
 .upload-panel,

@@ -1,3 +1,5 @@
+import './UploadFileButton.css';
+
 export default function UploadFileButton({ onChange }) {
 	return (
 		<label className="upload-button">

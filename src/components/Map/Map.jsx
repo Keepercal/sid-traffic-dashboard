@@ -42,8 +42,6 @@ export default function Map() {
 				>
 					<Popup>
 						<strong>West SID</strong>
-						<br />
-						Traffic monitoring location
 					</Popup>
 				</Marker>
 
@@ -53,8 +51,6 @@ export default function Map() {
 				>
 					<Popup>
 						<strong>East SID</strong>
-						<br />
-						Traffic monitoring location
 					</Popup>
 				</Marker>
 			</MapContainer>

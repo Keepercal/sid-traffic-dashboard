@@ -1,4 +1,5 @@
 import './App.css';
+import parishLogo from './assets/parish-council-logo.png';
 
 /* Components */
 import StatCard from './components/StatCard/StatCard';
@@ -13,6 +14,8 @@ import { useTrafficFilters } from './hooks/useTrafficFilters';
 import { useTrafficStats } from './hooks/useTrafficStats';
 import { useDailyTraffic } from './hooks/useDailyTraffic';
 import { useDirectionData } from './hooks/useDirectionData';
+import { useMaxSpeedData } from './hooks/useMaxSpeedData';
+import { useAverageHourlyVolume } from './hooks/useAverageHourlyVolume';
 
 /* Charts */
 import TrafficBarChart from './charts/TrafficBarChart';
@@ -26,13 +29,11 @@ function App() {
 	const {
 		direction,
 		setDirection,
-
 		startDate,
 		setStartDate,
-
 		endDate,
 		setEndDate,
-
+		availableDates,
 		filteredData,
 	} = useTrafficFilters(data);
 
@@ -40,12 +41,23 @@ function App() {
 	const stats = useTrafficStats(filteredData);
 	const dailyData = useDailyTraffic(filteredData);
 	const directionData = useDirectionData(filteredData);
+	const maxSpeedData = useMaxSpeedData(filteredData);
+	const averageHourlyVolume = useAverageHourlyVolume(filteredData);
 
 	return (
 		<div className="app">
 			<header className="header">
-				<div>
-					<h1>Curry Rivel Parish Council SID Traffic Dashboard</h1>
+				<div className="header-brand">
+					<img
+						src={parishLogo}
+						alt="Curry Rivel Parish Council logo"
+						className="header-logo"
+					/>
+
+					<h1>
+						Curry Rivel Parish Council <br />
+						SID Dashboard
+					</h1>
 				</div>
 
 				<UploadFileButton onChange={handleFileUpload} />
@@ -78,6 +90,7 @@ function App() {
 						setEndDate={setEndDate}
 						direction={direction}
 						setDirection={setDirection}
+						availableDates={availableDates}
 					/>
 
 					<section className="stats-grid">
@@ -108,6 +121,10 @@ function App() {
 					</p>
 
 					<section className="charts-grid">
+						<div className="wide-chart">
+							<Map />
+						</div>
+
 						{/* Daily Traffic Trend */}
 						<div className="wide-chart">
 							<TrafficLineChart
@@ -125,17 +142,26 @@ function App() {
 							/>
 						</div>
 
-						<Map />
-
-						{/* Traffic Volume by Hour */}
+						{/* Total Traffic Volume by Hour */}
 						<TrafficBarChart
-							title="Traffic volume by hour"
-							description="Total vehicles grouped by hour of day"
+							title="Total traffic volume by hour"
+							description="Total vehicles, grouped by hour of day, for whole dataset"
 							data={hourlyData}
 							xAxisKey="hour"
 							dataKey="vehicles"
 							barName="Vehicles"
 							barColor="#2563eb"
+						/>
+
+						{/* Average Traffic Volume by Hour */}
+						<TrafficBarChart
+							title="Average traffic volume by hour"
+							description="Average combined vehicle volume per observation interval, both directions"
+							data={averageHourlyVolume}
+							xAxisKey="hour"
+							dataKey="averageVehicles"
+							barName="Average vehicles"
+							barColor="orange"
 						/>
 
 						{/* Average Speed by Hour */}
@@ -150,6 +176,18 @@ function App() {
 							lineWidth={3}
 							lineType="monotone"
 							yAxisUnit=" mph"
+						/>
+
+						{/* Max speed by time */}
+
+						<TrafficBarChart
+							title="Maximum speed by hour"
+							description="Highest recorded vehicle speed for each hour of the day, for the entire dataset"
+							data={maxSpeedData}
+							xAxisKey="hour"
+							dataKey="maxSpeed"
+							barName="Maximum speed"
+							barColor="#dc2626"
 						/>
 
 						{/* Traffic by Direction */}
